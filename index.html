@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商业道具报价审核</title><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#222}header{background:#1f3a5f;color:#fff;padding:16px}main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border-radius:10px;padding:16px;margin:14px 0;box-shadow:0 1px 4px #0001}input,select,textarea,button{padding:8px;margin:4px;border:1px solid #ccc;border-radius:6px}button{background:#1f3a5f;color:#fff;cursor:pointer}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #ddd;padding:6px;text-align:left}.bad{color:#c00;font-weight:600}.ok{color:#087f23}small{color:#666}</style></head>
+<body><header><h2>商业道具报价审核</h2><small style="color:#cde">静态版 · 数据存本机浏览器 localStorage，不跨设备同步</small></header><main>
+<div class="card"><h3>1. 厂家与税点</h3><input id="mname" placeholder="厂家名"><input id="mtax" type="number" step="0.01" placeholder="税点% 如13"><button onclick="saveM()">保存厂家</button><div id="mlist"></div></div>
+<div class="card"><h3>2. 标准单价 / 历史价喂入</h3><p><small>每行：厂家,品名,规格,单位,单价,税点,日期（厂家可空=通用标准；示例行自动跳过）</small></p>
+<textarea id="feed" rows="5" style="width:96%" placeholder="示例,柜台,1000x600,个,1200,13,2026-01-01"></textarea><br>
+<button onclick="feedData('standards')">喂入标准价</button><button onclick="feedData('history')">喂入历史价</button><span id="feedmsg"></span>
+<div id="counts"></div></div>
+<div class="card"><h3>3. 上传报价单审核</h3><select id="am"></select><input type="file" id="file" accept=".csv,.xlsx,.xls"><button onclick="audit()">开始审核</button>
+<p><small>表头需含：品名/名称、规格、单位、数量、单价、金额/合计、含税价（可选）。解析不了如实报错。</small></p><div id="result"></div></div>
+<div class="card"><h3>审核记录</h3><div id="audits"></div><button onclick="if(confirm('清空全部本地数据？')){localStorage.removeItem(K);location.reload()}">清空本地数据</button></div>
+</main><script>
+const K='daoJuAuditV1';let S=JSON.parse(localStorage.getItem(K)||'{"manufacturers":[],"standards":[],"history":[],"audits":[]}');
+const save=()=>{localStorage.setItem(K,JSON.stringify(S));render()};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){mlist.innerHTML=S.manufacturers.map((m,i)=>`${esc(m.name)} 税${m.tax}% <button onclick="S.manufacturers.splice(${i},1);save()">删</button>`).join('；')||'暂无';
+am.innerHTML=S.manufacturers.map(m=>`<option>${esc(m.name)}</option>`).join('')||'<option value="">先加厂家</option>';
+counts.textContent=`标准价 ${S.standards.length} 条 · 历史价 ${S.history.length} 条`;
+audits.innerHTML=S.audits.map((a,i)=>`<div>${a.time} ${esc(a.manufacturer)} ${a.rows.length}行 异常${a.rows.filter(r=>r.issues.length).length} <button onclick="showAudit(${i})">查看</button> <button onclick="toHistory(${i})">存入历史库</button></div>`).join('')||'暂无';}
+function saveM(){if(!mname.value.trim())return alert('填厂家名');let m=S.manufacturers.find(x=>x.name==mname.value.trim());if(m)m.tax=+mtax.value||0;else S.manufacturers.push({name:mname.value.trim(),tax:+mtax.value||0});save()}
+function feedData(k){let n=0;feed.value.split(/\n/).forEach(l=>{let p=l.split(/[,，\t]/).map(x=>x.trim());if(p.length<5||p[0]=='示例'||p[1]=='品名')return;S[k].push({manufacturer:p[0],name:p[1],spec:p[2],unit:p[3],price:+p[4]||0,tax:+p[5]||0,date:p[6]||''});n++});feedmsg.textContent='已喂入'+n+'条';save()}
+const norm=s=>String(s||'').replace(/[\s\-_/（）()]/g,'').toLowerCase();
+function match(name,pool,mfr){let best=null,bs=0;pool.forEach(x=>{if(x.manufacturer&&mfr&&x.manufacturer!=mfr)return;let a=norm(name),b=norm(x.name);let sc=a==b?1:(a.includes(b)||b.includes(a)?0.8:0);if(sc>bs){bs=sc;best=x}});return bs>=0.8?best:null}
+async function audit(){let f=file.files[0];if(!f)return alert('选文件');let rows;
+try{if(/\.csv$/i.test(f.name)){let t=await f.text();rows=t.split(/\r?\n/).filter(Boolean).map(l=>l.split(/[,，\t]/))}
+else{let wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1})}}
+catch(e){result.innerHTML='<p class=bad>解析失败：'+esc(e.message)+'</p>';return}
+let h=rows[0].map(x=>String(x||''));let idx=re=>h.findIndex(x=>re.test(x));
+let iN=idx(/品名|名称|项目/),iS=idx(/规格|尺寸/),iU=idx(/单位/),iQ=idx(/数量/),iP=idx(/单价/),iA=idx(/金额|合计|总价/),iT=idx(/含税/);
+if(iN<0||iQ<0||iP<0){result.innerHTML='<p class=bad>解析失败：表头缺品名/数量/单价，实际表头：'+esc(h.join(','))+'</p>';return}
+let mfr=am.value,m=S.manufacturers.find(x=>x.name==mfr),tax=m?m.tax:0;
+let out=rows.slice(1).filter(r=>r[iN]).map(r=>{let q=+r[iQ]||0,p=+r[iP]||0,amt=iA>=0?+r[iA]||0:q*p,issues=[];
+if(iA>=0&&Math.abs(q*p-amt)>0.01)issues.push(`公式错：${q}×${p}=${(q*p).toFixed(2)}≠${amt}`);
+if(iT>=0&&r[iT]!==''&&r[iT]!=null){let exp=p*(1+tax/100);if(Math.abs(exp-(+r[iT]))>0.01)issues.push(`含税价错：应${exp.toFixed(2)}（税${tax}%）`)}
+let st=match(r[iN],S.standards,mfr),hi=match(r[iN],S.history,mfr);
+if(st&&p>st.price)issues.push(`高于标准价${st.price}（${st.name}）`);
+if(hi&&p>hi.price*1.05)issues.push(`高于历史价${hi.price}超5%（${hi.name} ${hi.date||''}）`);
+if(!st&&!hi)issues.push('无标准/历史价可比');
+return{name:r[iN],spec:iS>=0?r[iS]:'',unit:iU>=0?r[iU]:'',qty:q,price:p,amount:amt,issues,note:''}});
+S.audits.unshift({time:new Date().toLocaleString(),manufacturer:mfr,rows:out,saved:false});save();showAudit(0)}
+function showAudit(i){let a=S.audits[i];result.innerHTML=`<h4>${esc(a.manufacturer)} ${a.time}</h4><table><tr><th>品名</th><th>规格</th><th>数量</th><th>单价</th><th>金额</th><th>审核</th><th>备注</th></tr>`+
+a.rows.map((r,j)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.spec)}</td><td>${r.qty}</td><td>${r.price}</td><td>${r.amount}</td><td class="${r.issues.length?'bad':'ok'}">${r.issues.join('；')||'正常'}</td><td><input value="${esc(r.note)}" onchange="S.audits[${i}].rows[${j}].note=this.value;save()"></td></tr>`).join('')+'</table>'}
+function toHistory(i){let a=S.audits[i];if(a.saved)return alert('已存过');a.rows.forEach(r=>S.history.push({manufacturer:a.manufacturer,name:r.name,spec:r.spec,unit:r.unit,price:r.price,tax:0,date:new Date().toISOString().slice(0,10)}));a.saved=true;save();alert('已存入历史库')}
+render();
+</script></body></html>
