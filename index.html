@@ -1,79 +1,149 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>商业道具报价审核 · 外站版</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f5f3;color:#1c1c1e;font-size:14px;line-height:1.55}
-header{background:#1c2321;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-header h1{font-size:18px;margin:0}.sub{opacity:.8;font-size:12px;width:100%}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;position:sticky;top:0}
-nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #d8dcd6;border-radius:99px;color:#1c1c1e;text-decoration:none;font-size:13px}
-main{max-width:1100px;margin:auto;padding:12px}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;overflow:hidden}
-.card h2{font-size:16px;margin:0 0 10px}.hint{color:#565d68;font-size:12px}
-select,input,textarea{width:100%;min-height:44px;border:1px solid #d8dcd6;border-radius:8px;padding:9px 10px;font-size:16px;margin:4px 0 10px;font-family:inherit}
-label{font-size:12px;color:#565d68}button,.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:0;border-radius:9px;background:#b34700;color:#fff;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0}
-.btn.ghost,button.ghost{background:#fff;color:#1c1c1e;border:1px solid #d8dcd6}
-.pill{display:inline-block;background:#eef3ee;border-radius:99px;padding:3px 10px;font-size:12px;margin:0 6px 6px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px;border-bottom:1px solid #eee;text-align:left;word-break:break-all}
-.wrap{overflow-x:auto}.bad{color:#c00;font-weight:700}.ok{color:#087f23}
-</style></head><body>
-<header><h1>商业道具报价审核</h1><a class="btn" href="https://liuk.eu.cc/" target="_self">场景还原 →</a>
-<div class="sub">外站版 · 与左侧面板同一套功能/数据快照 · 版本 20261226e · 单价310 / 历史19 / 样子库0 / 基装0 · 数据以面板为准</div></header>
-<nav><a href="#audit">①上传报价审核</a><a href="#feed">②导入定稿单价表</a><a href="#compare">表格对比</a><a href="#result">审核结果</a><a href="#history">历史审核</a><a href="#evolve">自我进化</a><a href="#settings">设置</a><a href="#tools">工具库</a></nav>
-<main>
-<div class="card"><h2>数据对账（与面板一致）</h2><div id="counts"></div><div id="taxes"></div>
-<div class="hint">品牌代数：CB 11代/10代 · NS 3代/2+代/2代 · MIO 5代/4代 · EB 8代/7代</div></div>
+<title>道具报价审核</title><style>
+:root{--bg:#f4f5f3;--surface:#fff;--text:#1c1c1e;--dim:#565d68;--border:#d8dcd6;--accent:#b34700;--orange:#e85d04;--red:#dc2626;--green:#1b7a4d}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f0f;--surface:#1a1a1a;--text:#f0f0f0;--dim:#b3b3b3;--border:#333}}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:768px;margin:0 auto;padding:14px 12px 32px;display:flex;flex-direction:column;gap:12px}
+small,.small{font-size:13px}.tiny{font-size:12px}.dim{color:var(--dim)}
+h1{font-size:20px;line-height:1.3;margin:4px 0}h2{font-size:16px;line-height:1.35;margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:none;min-width:0}
+.card.orange2{border:2px solid var(--orange)}.card.red{border-color:var(--red)}.card.orange{border-color:var(--orange)}
+details.card>summary{font-size:16px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:after{content:"▸";margin-left:auto;color:var(--dim)}
+details.card[open]>summary:after{content:"▾"}
+nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);padding:6px 0}
+nav a{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:999px;color:var(--text);text-decoration:none;font-size:13px}
+nav a.sel{background:#e85d04;border-color:#e85d04;color:#fff}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+select,input,textarea{width:100%;max-width:100%;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:16px;font-family:inherit;background:var(--surface);color:var(--text)}
+textarea{resize:vertical}
+button,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.mainbtn{width:100%;min-height:48px;background:#b34700;border:0;color:#fff;margin-top:12px}
+.filebtn{width:100%;border:1px dashed var(--border);background:var(--surface);color:var(--text);margin-top:8px}
+.filebtn.orange{border-color:var(--orange);color:var(--accent)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.pill{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;margin:0 6px 6px 0;background:var(--surface)}
+.wrap{overflow-x:auto;max-width:100%}table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px;border-bottom:1px solid var(--border);text-align:left;word-break:break-word;vertical-align:top}
+.bad{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}
+.rowline{padding:6px 0;border-bottom:1px solid var(--border);word-break:break-word}.rowline:last-child{border-bottom:0}
+a{color:var(--accent)}
+</style></head><body><main>
+<header>
+<div class="small dim">商场品牌柜台 · 以定稿单价表为依据，六个厂家隔开 · 版本20261226e</div>
+<h1>道具报价审核</h1>
+<div class="small dim">主要审核：①名称对应定稿名　②单价对应所选厂家　③合计／小计／税金／总计复算，异常置顶</div>
+</header>
 
-<section class="card" id="audit"><h2>① 上传报价审核</h2>
-<label>品牌</label><select id="brand"></select><label>代数</label><select id="gen"></select><label>厂家</label><select id="fac"></select>
-<label>项目名 / 卖场</label><input id="proj" placeholder="项目名">
-<label>粘贴报价（每行：品名,单位,数量,单价）或上传表格/照片/图纸登记</label>
+<section class="card orange2" aria-label="数据对账">
+<h2>数据对账</h2>
+<div class="small">品牌 CB／NS／MIO／EB · 六厂家</div>
+<div id="counts" style="margin-top:8px"></div>
+<div id="taxes"></div>
+<div class="tiny dim">单价条数 310 · 基装 0 · 审核 19 · 样子 0</div>
+</section>
+
+<section class="card" aria-label="内外对齐核对">
+<div class="small"><b>内外对齐核对</b>　单价 310/310 <span class="ok">✓</span>　税率 <span class="ok">✓</span>　审核 19/19 <span class="ok">✓</span></div>
+</section>
+
+<nav id="nav">
+<a href="#audit" class="sel">①上传报价审核</a><a href="#feed">②导入定稿单价表</a><a href="#compare">表格对比</a><a href="#result">审核结果</a><a href="#history">历史审核</a><a href="#evolve">自我进化</a><a href="#settings">设置</a><a href="#tools">工具库</a>
+</nav>
+
+<section class="card" id="audit">
+<h2 id="auditTitle">① 上传报价审核</h2>
+<div class="small dim">先选品牌 + 代数 + 厂家，再填项目名、粘贴或上传报价。</div>
+<label for="brand">品牌</label><select id="brand"></select>
+<label for="gen">代数</label><select id="gen"></select>
+<label for="fac">厂家</label><select id="fac"></select>
+<label for="proj">项目名 / 卖场</label><input id="proj" placeholder="项目名">
+<label for="quote">粘贴报价（每行：品名,单位,数量,单价）</label>
 <textarea id="quote" rows="6" placeholder="收银台,米,2.6,3980"></textarea>
-<input type="file" multiple accept=".xls,.xlsx,.csv,.jpg,.jpeg,.png,.pdf,.dwg,.dxf">
-<div class="hint">交接单/图纸 DWG·DXF 按样子库认名（样子库0，靠图块名+标注，认不出标待确认）；PDF/图片 OCR 立面认名在面板真跑，外站登记后发助手。</div>
-<button id="run">开始审核</button></section>
 
-<section class="card" id="result"><h2>审核结果</h2><div id="res" class="hint">未审核。核对：名称对应定稿名、单价对应所选厂家、合计=数量×单价，小计/税金/总计复算，异常置顶。</div></section>
+<label class="btn filebtn" for="photoFile">上传照片（报价单 / 立面图）</label>
+<input id="photoFile" type="file" multiple accept="image/*,.pdf">
+<label class="btn filebtn orange" for="tableFile">上传表格（xls / xlsx / csv）</label>
+<input id="tableFile" type="file" multiple accept=".xls,.xlsx,.xlsm,.et,.ods,.csv">
+<label class="btn filebtn" for="handoverFile">上传交接单</label>
+<input id="handoverFile" type="file" multiple accept=".xls,.xlsx,.csv,.jpg,.jpeg,.png,.pdf,.dwg,.dxf">
+<div class="tiny dim" style="margin-top:8px">图纸 DWG·DXF：按样子库认名（样子库 0，靠图块名+标注，认不出标待确认）；PDF/图片 OCR 立面认名在内站真跑，外站登记后发助手。</div>
 
-<section class="card" id="feed"><h2>② 导入定稿单价表</h2>
-<div class="hint">当前定稿单价 310 条已内置（下方可搜）。新单价表/基装单价在面板导入喂入后同步本页；外站粘贴仅本机预览不覆盖。</div>
-<label>搜索单价</label><input id="q" placeholder="品名 / 厂家 / 品牌">
+<details class="card orange" style="margin-top:12px">
+<summary>样子库（0）</summary>
+<div class="small dim" style="margin-top:8px">样子库为空。图纸认名靠图块名+标注，认不出标待确认，不编造。</div>
+</details>
+
+<button id="run" class="mainbtn" type="button">按单价审核</button>
+</section>
+
+<section class="card" id="result"><h2>审核结果</h2>
+<div id="res" class="small dim">未审核。核对：名称对应定稿名、单价对应所选厂家、合计=数量×单价，小计/税金/总计复算，异常置顶。</div></section>
+
+<details class="card" id="history"><summary>历史审核（19条）</summary>
+<div id="hist" style="margin-top:8px"></div></details>
+
+<details class="card red" id="evolve" open><summary>自我进化</summary>
+<div class="small dim" style="margin-top:8px">待批准项+回归自检（读表预检/三段匹配/纠错账本/厂家模板，AI只裁存疑名不算钱）在内站运行；周一2026-12-28喂带标注PDF验认名认尺寸。</div></details>
+
+<details class="card red" id="feed"><summary>② 导入定稿单价表</summary>
+<div style="margin-top:8px">
+<div class="small dim">当前定稿单价 310 条已内置（下方可搜）。新单价表/基装单价在内站导入喂入后同步本页；外站粘贴仅本机预览不覆盖。</div>
+<label for="q">搜索单价</label><input id="q" placeholder="品名 / 厂家 / 品牌">
 <div class="wrap"><table><thead><tr><th>品牌代数</th><th>厂家</th><th>品名</th><th>单位</th><th>单价</th><th>规格</th></tr></thead><tbody id="prices"></tbody></table></div>
-<div class="hint" id="pcount"></div></section>
+<div class="tiny dim" id="pcount"></div>
+</div></details>
 
-<section class="card" id="compare"><h2>表格对比</h2><div class="hint">表A/表B 上传或粘贴，对比同名单价差/单位/数量/合计/独有项；临时用不保存。在面板真跑，外站登记发助手。</div>
-<input type="file" multiple accept=".xls,.xlsx,.xlsm,.et,.ods,.csv"></section>
+<details class="card red" id="compare"><summary>表格对比</summary>
+<div style="margin-top:8px">
+<div class="small dim">表A/表B 上传或粘贴，对比同名单价差/单位/数量/合计/独有项；临时用不保存。在内站真跑，外站登记发助手。</div>
+<label class="btn filebtn orange" for="compareFile">上传表A / 表B</label>
+<input id="compareFile" type="file" multiple accept=".xls,.xlsx,.xlsm,.et,.ods,.csv">
+</div></details>
 
-<section class="card" id="history"><h2>历史审核（19条，与面板一致）</h2><div id="hist"></div></section>
+<details class="card red" id="settings"><summary>设置 · 厂家税率/地址</summary>
+<div id="facs" style="margin-top:8px"></div></details>
 
-<section class="card" id="evolve"><h2>自我进化</h2><div class="hint">待批准项+回归自检（读表预检/三段匹配/纠错账本/厂家模板，AI只裁存疑名不算钱）在面板运行；周一2026-12-28喂带标注PDF验认名认尺寸。</div></section>
+<details class="card red" id="sync"><summary>数据同步</summary>
+<div class="small dim" style="margin-top:8px">内站导出同步包 → 更新外站快照，核对版本+310/19/0/0一致才算同步。</div></details>
 
-<section class="card" id="settings"><h2>设置 · 厂家税率/地址</h2><div id="facs"></div>
-<div class="hint">数据同步：面板导出同步包 → 更新外站快照，核对版本+310/19/0/0一致才算同步。</div></section>
+<details class="card" id="tools"><summary>工具库</summary>
+<div style="margin-top:8px">
+<div class="small dim">quote-comparator / spreadsheet-auditor 等工具在内站工具库（8条外链）。</div>
+<a class="btn filebtn" href="https://liuk.eu.cc/" target="_self">去场景还原 →</a>
+</div></details>
 
-<section class="card" id="tools"><h2>工具库</h2><div class="hint">quote-comparator / spreadsheet-auditor 等工具在面板工具库（8条外链）。</div>
-<a class="btn ghost" href="https://liuk.eu.cc/" target="_self">去场景还原</a></section>
 </main>
 <script>
 const DATA={"rows": [["CB", "11代", "鼎煌", "立柱格架A四层", "米", 2400, "W320"], ["CB", "11代", "鼎煌", "立柱格架A五层", "米", 2600, "W320*H3000"], ["CB", "11代", "鼎煌", "立柱格架B 两种长度", "米", 1250, "底柜\nL540*W400*H620\nL700*W400*H620\n层板\nL700*W350*H30\nL920*W350*H30"], ["CB", "11代", "鼎煌", "立柱格架金属立柱", "根", 100, ""], ["CB", "11代", "鼎煌", "G高柜A（含地台）", "米", 4950, "W460*H2350"], ["CB", "11代", "鼎煌", "G高柜A（含地台）", "米", 4650, "W460*H2350"], ["CB", "11代", "鼎煌", "G高柜B（含地柜）", "米", 5100, "W460*H2350"], ["CB", "11代", "鼎煌", "G高柜B（含地台）", "", 4780, "W460*H2350"], ["CB", "11代", "鼎煌", "男鞋高柜A（含岩板地台）", "米", 4950, "W460*H2350"], ["CB", "11代", "鼎煌", "男鞋高柜A（含岩板地台）", "", 4650, "W460*H2350"], ["CB", "11代", "鼎煌", "男鞋高柜B（含地柜）", "米", 5700, "L650*W460*H2350"], ["CB", "11代", "鼎煌", "双面通透高柜（含地柜）", "米", 5980, "W910*H2350"], ["CB", "11代", "鼎煌", "通透G高柜（不含岩板地台）", "米", 3700, "W400*H3500"], ["CB", "11代", "鼎煌", "通透G高柜岩板地台", "件", 800, "L650*W250*H200"], ["CB", "11代", "鼎煌", "长展台（不含岩板道具）", "米", 1450, "L2500*W900*H880"], ["CB", "11代", "鼎煌", "长展台岩板道具", "件", 1250, "L460*W300*H1030"], ["CB", "11代", "鼎煌", "中岛展台（含岩板）", "米", 2050, "L1300*W900*H880"], ["CB", "11代", "鼎煌", "收银台（含岩板）", "米", 3980, "L1500*W800*H1100"], ["CB", "11代", "鼎煌", "童鞋A柜", "米", 4600, "L650*W420*H1620"], ["CB", "11代", "鼎煌", "童鞋B柜", "米", 4600, "L1020*W420*H1620"], ["CB", "11代", "鼎煌", "童鞋柜上方灯箱框 (不含灯箱及灯箱画）", "米", 400, "W500*H630"], ["CB", "11代", "鼎煌", "试鞋凳A/B（不含岩板道具）", "米", 1250, "L1810*W710*H450"], ["CB", "11代", "鼎煌", "试鞋凳A岩板道具", "件", 1300, "L480*W500*H650"], ["CB", "11代", "鼎煌", "试鞋凳C（不含岩板道具）", "米", 1250, "L2410*W610*H450"], ["CB", "11代", "鼎煌", "试鞋凳C岩板道具", "件", 900, "L400*W600*H260"], ["CB", "11代", "鼎煌", "收银台储藏柜", "米", 2000, "L1735*W530*H3000"], ["CB", "11代", "鼎煌", "顶上田字形灯组 （收银台上方）", "平米", 400, ""], ["CB", "11代", "鼎煌", "古铜色金属不发光LOGO （收银台后墙）", "套", 200, "H130"], ["CB", "11代", "鼎煌", "软膜灯箱", "平米", 650, ""], ["CB", "11代", "鼎煌", "软膜灯箱画面", "平米", 80, ""], ["CB", "11代", "鼎煌", "普通收银台", "米", 2000, "L1500*W800*H1100"], ["CB", "11代", "鼎煌", "通透矮柜", "米", 2000, "L1500*W800*H1100"], ["CB", "11代", "鼎煌", "单面矮柜", "米", 2250, "L1500*W800*H1100"], ["CB", "11代", "鼎煌", "半身镜", "", 800, ""], ["CB", "11代", "鼎煌", "半身镜+灯箱", "", 1450, ""], ["CB", "11代", "鼎煌", "高低展台高展台", "米", 1150, "L1500*W800*H1100"], ["CB", "11代", "鼎煌", "高低展台低展台", "米", 1750, ""], ["CB", "11代", "鼎煌", "小展台高站台", "米", 700, "L1600*W350*H700"], ["CB", "11代", "鼎煌", "小展台低站台", "米", 750, "L1450*W550*H550"], ["CB", "11代", "鼎煌", "吊楣", "米", 300, ""], ["CB", "11代", "鼎煌", "柜体上框架", "米", 250, ""], ["CB", "11代", "鼎煌", "柜体框架立柱", "米", 250, ""], ["CB", "11代", "鼎煌", "柜体框架公用立柱", "米", 300, ""], ["CB", "11代", "鼎煌", "柜间全身镜", "平米", 200, ""], ["CB", "11代", "鼎煌", "可移动全身镜", "件", 1850, ""], ["CB", "11代", "鼎煌", "柱面柜", "米", 2450, ""], ["CB", "11代", "鼎煌", "柜体框架背板（地砖饰面）", "平米", 300, ""], ["CB", "11代", "鼎煌", "柜体框架背板（乳胶漆饰面）", "平米", 200, ""], ["CB", "11代", "鼎煌", "仓库门", "件", 1200, ""], ["CB", "11代", "鼎煌", "柱面封板", "平米", 170, ""], ["CB", "11代", "鼎煌", "柱面全身镜", "平米", 200, ""], ["CB", "11代", "鼎煌", "门头铁板饰面", "平米", 335, ""], ["CB", "11代", "福天", "立柱格架A四层", "米", 2350, "W320"], ["CB", "11代", "福天", "立柱格架A五层", "米", 2550, "W320*H3000"], ["CB", "11代", "福天", "立柱格架B 两种长度", "米", 1200, "底柜\nL540*W400*H620\nL700*W400*H620\n层板\nL700*W350*H30\nL920*W350*H30"], ["CB", "11代", "福天", "立柱格架金属立柱", "根", 100, ""], ["CB", "11代", "福天", "G高柜A（含地台）", "米", 4850, "W460*H2350"], ["CB", "11代", "福天", "G高柜A（含地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "福天", "G高柜B（含地柜）", "米", 4980, "W460*H2350"], ["CB", "11代", "福天", "G高柜B（含地台）", "", 4680, "W460*H2350"], ["CB", "11代", "福天", "男鞋高柜A（含岩板地台）", "米", 4850, "W460*H2350"], ["CB", "11代", "福天", "男鞋高柜A（含岩板地台）", "", 4550, "W460*H2350"], ["CB", "11代", "福天", "男鞋高柜B（含地柜）", "米", 5700, "L650*W460*H2350"], ["CB", "11代", "福天", "双面通透高柜（含地柜）", "米", 5900, "W910*H2350"], ["CB", "11代", "福天", "通透G高柜（不含岩板地台）", "米", 3600, "W400*H3500"], ["CB", "11代", "福天", "通透G高柜岩板地台", "件", 800, "L650*W250*H200"], ["CB", "11代", "福天", "长展台（不含岩板道具）", "米", 1400, "L2500*W900*H880"], ["CB", "11代", "福天", "长展台岩板道具", "件", 1250, "L460*W300*H1030"], ["CB", "11代", "福天", "中岛展台（含岩板）", "米", 1950, "L1300*W900*H880"], ["CB", "11代", "福天", "收银台（含岩板）", "米", 3980, "L1500*W800*H1100"], ["CB", "11代", "福天", "童鞋A柜", "米", 4600, "L650*W420*H1620"], ["CB", "11代", "福天", "童鞋B柜", "米", 4600, "L1020*W420*H1620"], ["CB", "11代", "福天", "童鞋柜上方灯箱框 (不含灯箱及灯箱画）", "米", 400, "W500*H630"], ["CB", "11代", "福天", "试鞋凳A/B（不含岩板道具）", "米", 1200, "L1810*W710*H450"], ["CB", "11代", "福天", "试鞋凳A岩板道具", "件", 1300, "L480*W500*H650"], ["CB", "11代", "福天", "试鞋凳C（不含岩板道具）", "米", 1200, "L2410*W610*H450"], ["CB", "11代", "福天", "试鞋凳C岩板道具", "件", 850, "L400*W600*H260"], ["CB", "11代", "福天", "收银台储藏柜", "米", 2000, "L1735*W530*H3000"], ["CB", "11代", "福天", "顶上田字形灯组 （收银台上方）", "平米", 400, ""], ["CB", "11代", "福天", "古铜色金属不发光LOGO （收银台后墙）", "套", 200, "H130"], ["CB", "11代", "福天", "软膜灯箱", "平米", 600, ""], ["CB", "11代", "福天", "软膜灯箱画面", "平米", 80, ""], ["CB", "11代", "福天", "普通收银台", "米", 2000, "L1500*W800*H1100"], ["CB", "11代", "福天", "通透矮柜", "米", 1950, "L1500*W800*H1100"], ["CB", "11代", "福天", "单面矮柜", "米", 2150, "L1500*W800*H1100"], ["CB", "11代", "福天", "半身镜", "", 800, ""], ["CB", "11代", "福天", "半身镜+灯箱", "", 1400, ""], ["CB", "11代", "福天", "高低展台高展台", "米", 1100, "L1500*W800*H1100"], ["CB", "11代", "福天", "高低展台低展台", "米", 1700, ""], ["CB", "11代", "福天", "小展台高站台", "米", 700, "L1600*W350*H700"], ["CB", "11代", "福天", "小展台低站台", "米", 750, "L1450*W550*H550"], ["CB", "11代", "福天", "吊楣", "米", 300, ""], ["CB", "11代", "福天", "柜体上框架", "米", 250, ""], ["CB", "11代", "福天", "柜体框架立柱", "米", 250, ""], ["CB", "11代", "福天", "柜体框架公用立柱", "米", 300, ""], ["CB", "11代", "福天", "柜间全身镜", "平米", 200, ""], ["CB", "11代", "福天", "可移动全身镜", "件", 1850, ""], ["CB", "11代", "福天", "柱面柜", "米", 2400, ""], ["CB", "11代", "福天", "柜体框架背板（地砖饰面）", "平米", 300, ""], ["CB", "11代", "福天", "柜体框架背板（乳胶漆饰面）", "平米", 200, ""], ["CB", "11代", "福天", "仓库门", "件", 1200, ""], ["CB", "11代", "福天", "柱面封板", "平米", 170, ""], ["CB", "11代", "福天", "柱面全身镜", "平米", 200, ""], ["CB", "11代", "福天", "层板高柜", "米", 1850, ""], ["CB", "11代", "福天", "防火门", "件", 1500, ""], ["CB", "11代", "华蒙", "立柱格架A四层", "米", 2200, "W320"], ["CB", "11代", "华蒙", "立柱格架A五层", "米", 2400, "W320*H3000"], ["CB", "11代", "华蒙", "立柱格架B 两种长度", "米", 1150, "底柜\nL540*W400*H620\nL700*W400*H620\n层板\nL700*W350*H30\nL920*W350*H30"], ["CB", "11代", "华蒙", "立柱格架金属立柱", "根", 100, ""], ["CB", "11代", "华蒙", "G高柜A（含地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "华蒙", "G高柜A（含地台）", "米", 4250, "W460*H2350"], ["CB", "11代", "华蒙", "G高柜B（含地柜）", "米", 4600, "W460*H2350"], ["CB", "11代", "华蒙", "G高柜B（含地台）", "", 4300, "W460*H2350"], ["CB", "11代", "华蒙", "男鞋高柜A（含岩板地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "华蒙", "男鞋高柜A（含岩板地台）", "", 4250, "W460*H2350"], ["CB", "11代", "华蒙", "男鞋高柜B（含地柜）", "米", 5200, "L650*W460*H2350"], ["CB", "11代", "华蒙", "双面通透高柜（含地柜）", "米", 5400, "W910*H2350"], ["CB", "11代", "华蒙", "通透G高柜（不含岩板地台）", "米", 3400, "W400*H3500"], ["CB", "11代", "华蒙", "通透G高柜岩板地台", "件", 750, "L650*W250*H200"], ["CB", "11代", "华蒙", "长展台（不含岩板道具）", "米", 1350, "L2500*W900*H880"], ["CB", "11代", "华蒙", "长展台岩板道具", "件", 1200, "L460*W300*H1030"], ["CB", "11代", "华蒙", "中岛展台（含岩板）", "米", 1850, "L1300*W900*H880"], ["CB", "11代", "华蒙", "收银台（含岩板）", "米", 3780, "L1500*W800*H1100"], ["CB", "11代", "华蒙", "童鞋A柜", "米", 4200, "L650*W420*H1620"], ["CB", "11代", "华蒙", "童鞋B柜", "米", 4200, "L1020*W420*H1620"], ["CB", "11代", "华蒙", "童鞋柜上方灯箱框 (不含灯箱及灯箱画）", "米", 400, "W500*H630"], ["CB", "11代", "华蒙", "试鞋凳A/B（不含岩板道具）", "米", 1200, "L1810*W710*H450"], ["CB", "11代", "华蒙", "试鞋凳A岩板道具", "件", 1200, "L480*W500*H650"], ["CB", "11代", "华蒙", "试鞋凳C（不含岩板道具）", "米", 1200, "L2410*W610*H450"], ["CB", "11代", "华蒙", "试鞋凳C岩板道具", "件", 850, "L400*W600*H260"], ["CB", "11代", "华蒙", "收银台储藏柜", "米", 1850, "L1735*W530*H3000"], ["CB", "11代", "华蒙", "顶上田字形灯组 （收银台上方）", "平米", 400, ""], ["CB", "11代", "华蒙", "古铜色金属不发光LOGO （收银台后墙）", "套", 200, "H130"], ["CB", "11代", "华蒙", "软膜灯箱", "平米", 600, ""], ["CB", "11代", "华蒙", "软膜灯箱画面", "平米", 80, ""], ["CB", "11代", "华蒙", "普通收银台", "米", 1800, "L1500*W800*H1100"], ["CB", "11代", "华蒙", "通透矮柜", "米", 1900, "L1500*W800*H1100"], ["CB", "11代", "华蒙", "单面矮柜", "米", 2100, "L1500*W800*H1100"], ["CB", "11代", "华蒙", "半身镜", "", 750, ""], ["CB", "11代", "华蒙", "半身镜+灯箱", "", 1400, ""], ["CB", "11代", "华蒙", "高低展台高展台", "米", 1050, "L1500*W800*H1100"], ["CB", "11代", "华蒙", "高低展台低展台", "米", 1600, ""], ["CB", "11代", "华蒙", "小展台高站台", "米", 650, "L1600*W350*H700"], ["CB", "11代", "华蒙", "小展台低站台", "米", 700, "L1450*W550*H550"], ["CB", "11代", "华蒙", "吊楣", "米", 300, ""], ["CB", "11代", "华蒙", "柜体上框架", "米", 250, ""], ["CB", "11代", "华蒙", "柜体框架立柱", "米", 250, ""], ["CB", "11代", "华蒙", "柜体框架公用立柱", "米", 300, ""], ["CB", "11代", "华蒙", "柜间全身镜", "平米", 200, ""], ["CB", "11代", "华蒙", "可移动全身镜", "件", 1700, ""], ["CB", "11代", "华蒙", "柱面柜", "米", 2300, ""], ["CB", "11代", "华蒙", "柜体框架背板（地砖饰面）", "平米", 300, ""], ["CB", "11代", "华蒙", "柜体框架背板（乳胶漆饰面）", "平米", 180, ""], ["CB", "11代", "华蒙", "仓库门", "件", 1200, ""], ["CB", "11代", "华蒙", "柱面封板", "平米", 150, ""], ["CB", "11代", "华蒙", "柱面全身镜", "平米", 200, ""], ["CB", "11代", "欣捷", "立柱格架A四层", "米", 2200, "W320"], ["CB", "11代", "欣捷", "立柱格架A五层", "米", 2400, "W320*H3000"], ["CB", "11代", "欣捷", "立柱格架B 两种长度", "米", 1150, "底柜\nL540*W400*H620\nL700*W400*H620\n层板\nL700*W350*H30\nL920*W350*H30"], ["CB", "11代", "欣捷", "立柱格架金属立柱", "根", 100, ""], ["CB", "11代", "欣捷", "G高柜A（含地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "欣捷", "G高柜A（含地台）", "米", 4250, "W460*H2350"], ["CB", "11代", "欣捷", "G高柜B（含地柜）", "米", 4600, "W460*H2350"], ["CB", "11代", "欣捷", "G高柜B（含地台）", "", 4300, "W460*H2350"], ["CB", "11代", "欣捷", "男鞋高柜A（含岩板地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "欣捷", "男鞋高柜A（含岩板地台）", "", 4250, "W460*H2350"], ["CB", "11代", "欣捷", "男鞋高柜B（含地柜）", "米", 5200, "L650*W460*H2350"], ["CB", "11代", "欣捷", "双面通透高柜（含地柜）", "米", 5400, "W910*H2350"], ["CB", "11代", "欣捷", "通透G高柜（不含岩板地台）", "米", 3400, "W400*H3500"], ["CB", "11代", "欣捷", "通透G高柜岩板地台", "件", 750, "L650*W250*H200"], ["CB", "11代", "欣捷", "长展台（不含岩板道具）", "米", 1350, "L2500*W900*H880"], ["CB", "11代", "欣捷", "长展台岩板道具", "件", 1200, "L460*W300*H1030"], ["CB", "11代", "欣捷", "中岛展台（含岩板）", "米", 1850, "L1300*W900*H880"], ["CB", "11代", "欣捷", "收银台（含岩板）", "米", 3780, "L1500*W800*H1100"], ["CB", "11代", "欣捷", "童鞋A柜", "米", 4200, "L650*W420*H1620"], ["CB", "11代", "欣捷", "童鞋B柜", "米", 4200, "L1020*W420*H1620"], ["CB", "11代", "欣捷", "童鞋柜上方灯箱框 (不含灯箱及灯箱画）", "米", 400, "W500*H630"], ["CB", "11代", "欣捷", "试鞋凳A/B（不含岩板道具）", "米", 1200, "L1810*W710*H450"], ["CB", "11代", "欣捷", "试鞋凳A岩板道具", "件", 1200, "L480*W500*H650"], ["CB", "11代", "欣捷", "试鞋凳C（不含岩板道具）", "米", 1200, "L2410*W610*H450"], ["CB", "11代", "欣捷", "试鞋凳C岩板道具", "件", 850, "L400*W600*H260"], ["CB", "11代", "欣捷", "收银台储藏柜", "米", 1850, "L1735*W530*H3000"], ["CB", "11代", "欣捷", "顶上田字形灯组 （收银台上方）", "平米", 400, ""], ["CB", "11代", "欣捷", "古铜色金属不发光LOGO （收银台后墙）", "套", 200, "H130"], ["CB", "11代", "欣捷", "软膜灯箱", "平米", 600, ""], ["CB", "11代", "欣捷", "软膜灯箱画面", "平米", 80, ""], ["CB", "11代", "欣捷", "普通收银台", "米", 1800, "L1500*W800*H1100"], ["CB", "11代", "欣捷", "通透矮柜", "米", 1900, "L1500*W800*H1100"], ["CB", "11代", "欣捷", "单面矮柜", "米", 2100, "L1500*W800*H1100"], ["CB", "11代", "欣捷", "半身镜", "", 750, ""], ["CB", "11代", "欣捷", "半身镜+灯箱", "", 1400, ""], ["CB", "11代", "欣捷", "高低展台高展台", "米", 1050, "L1500*W800*H1100"], ["CB", "11代", "欣捷", "高低展台低展台", "米", 1600, ""], ["CB", "11代", "欣捷", "小展台高站台", "米", 650, "L1600*W350*H700"], ["CB", "11代", "欣捷", "小展台低站台", "米", 700, "L1450*W550*H550"], ["CB", "11代", "欣捷", "吊楣", "米", 300, ""], ["CB", "11代", "欣捷", "柜体上框架", "米", 250, ""], ["CB", "11代", "欣捷", "柜体框架立柱", "米", 250, ""], ["CB", "11代", "欣捷", "柜体框架公用立柱", "米", 300, ""], ["CB", "11代", "欣捷", "柜间全身镜", "平米", 200, ""], ["CB", "11代", "欣捷", "可移动全身镜", "件", 1700, ""], ["CB", "11代", "欣捷", "柱面柜", "米", 2300, ""], ["CB", "11代", "欣捷", "柜体框架背板（地砖饰面）", "平米", 300, ""], ["CB", "11代", "欣捷", "柜体框架背板（乳胶漆饰面）", "平米", 180, ""], ["CB", "11代", "欣捷", "仓库门", "件", 1200, ""], ["CB", "11代", "欣捷", "柱面封板", "平米", 150, ""], ["CB", "11代", "欣捷", "柱面全身镜", "平米", 200, ""], ["CB", "11代", "卓峰", "立柱格架A四层", "米", 2200, "W320"], ["CB", "11代", "卓峰", "立柱格架A五层", "米", 2400, "W320*H3000"], ["CB", "11代", "卓峰", "立柱格架B 两种长度", "米", 1150, "底柜\nL540*W400*H620\nL700*W400*H620\n层板\nL700*W350*H30\nL920*W350*H30"], ["CB", "11代", "卓峰", "立柱格架金属立柱", "根", 100, ""], ["CB", "11代", "卓峰", "G高柜A（含地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "卓峰", "G高柜A（含地台）", "米", 4250, "W460*H2350"], ["CB", "11代", "卓峰", "G高柜B（含地柜）", "米", 4600, "W460*H2350"], ["CB", "11代", "卓峰", "G高柜B（含地台）", "", 4300, "W460*H2350"], ["CB", "11代", "卓峰", "男鞋高柜A（含岩板地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "卓峰", "男鞋高柜A（含岩板地台）", "", 4250, "W460*H2350"], ["CB", "11代", "卓峰", "男鞋高柜B（含地柜）", "米", 5200, "L650*W460*H2350"], ["CB", "11代", "卓峰", "双面通透高柜（含地柜）", "米", 5400, "W910*H2350"], ["CB", "11代", "卓峰", "通透G高柜（不含岩板地台）", "米", 3400, "W400*H3500"], ["CB", "11代", "卓峰", "通透G高柜岩板地台", "件", 750, "L650*W250*H200"], ["CB", "11代", "卓峰", "长展台（不含岩板道具）", "米", 1350, "L2500*W900*H880"], ["CB", "11代", "卓峰", "长展台岩板道具", "件", 1200, "L460*W300*H1030"], ["CB", "11代", "卓峰", "中岛展台（含岩板）", "米", 1850, "L1300*W900*H880"], ["CB", "11代", "卓峰", "收银台（含岩板）", "米", 3780, "L1500*W800*H1100"], ["CB", "11代", "卓峰", "童鞋A柜", "米", 4200, "L650*W420*H1620"], ["CB", "11代", "卓峰", "童鞋B柜", "米", 4200, "L1020*W420*H1620"], ["CB", "11代", "卓峰", "童鞋柜上方灯箱框 (不含灯箱及灯箱画）", "米", 400, "W500*H630"], ["CB", "11代", "卓峰", "试鞋凳A/B（不含岩板道具）", "米", 1200, "L1810*W710*H450"], ["CB", "11代", "卓峰", "试鞋凳A岩板道具", "件", 1200, "L480*W500*H650"], ["CB", "11代", "卓峰", "试鞋凳C（不含岩板道具）", "米", 1200, "L2410*W610*H450"], ["CB", "11代", "卓峰", "试鞋凳C岩板道具", "件", 850, "L400*W600*H260"], ["CB", "11代", "卓峰", "收银台储藏柜", "米", 1850, "L1735*W530*H3000"], ["CB", "11代", "卓峰", "顶上田字形灯组 （收银台上方）", "平米", 400, ""], ["CB", "11代", "卓峰", "古铜色金属不发光LOGO （收银台后墙）", "套", 200, "H130"], ["CB", "11代", "卓峰", "软膜灯箱", "平米", 600, ""], ["CB", "11代", "卓峰", "软膜灯箱画面", "平米", 80, ""], ["CB", "11代", "卓峰", "普通收银台", "米", 1800, "L1500*W800*H1100"], ["CB", "11代", "卓峰", "通透矮柜", "米", 1900, "L1500*W800*H1100"], ["CB", "11代", "卓峰", "单面矮柜", "米", 2100, "L1500*W800*H1100"], ["CB", "11代", "卓峰", "半身镜", "", 750, ""], ["CB", "11代", "卓峰", "半身镜+灯箱", "", 1400, ""], ["CB", "11代", "卓峰", "高低展台高展台", "米", 1050, "L1500*W800*H1100"], ["CB", "11代", "卓峰", "高低展台低展台", "米", 1600, ""], ["CB", "11代", "卓峰", "小展台高站台", "米", 650, "L1600*W350*H700"], ["CB", "11代", "卓峰", "小展台低站台", "米", 700, "L1450*W550*H550"], ["CB", "11代", "卓峰", "吊楣", "米", 300, ""], ["CB", "11代", "卓峰", "柜体上框架", "米", 250, ""], ["CB", "11代", "卓峰", "柜体框架立柱", "米", 250, ""], ["CB", "11代", "卓峰", "柜体框架公用立柱", "米", 300, ""], ["CB", "11代", "卓峰", "柜间全身镜", "平米", 200, ""], ["CB", "11代", "卓峰", "可移动全身镜", "件", 1700, ""], ["CB", "11代", "卓峰", "柱面柜", "米", 2300, ""], ["CB", "11代", "卓峰", "柜体框架背板（地砖饰面）", "平米", 300, ""], ["CB", "11代", "卓峰", "柜体框架背板（乳胶漆饰面）", "平米", 180, ""], ["CB", "11代", "卓峰", "仓库门", "件", 1200, ""], ["CB", "11代", "卓峰", "柱面封板", "平米", 150, ""], ["CB", "11代", "卓峰", "柱面全身镜", "平米", 200, ""], ["CB", "11代", "长春", "立柱格架A四层", "米", 2200, "W320"], ["CB", "11代", "长春", "立柱格架A五层", "米", 2400, "W320*H3000"], ["CB", "11代", "长春", "立柱格架B 两种长度", "米", 1150, "底柜\nL540*W400*H620\nL700*W400*H620\n层板\nL700*W350*H30\nL920*W350*H30"], ["CB", "11代", "长春", "立柱格架金属立柱", "根", 100, ""], ["CB", "11代", "长春", "G高柜A（含地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "长春", "G高柜A（含地台）", "米", 4250, "W460*H2350"], ["CB", "11代", "长春", "G高柜B（含地柜）", "米", 4600, "W460*H2350"], ["CB", "11代", "长春", "G高柜B（含地台）", "", 4300, "W460*H2350"], ["CB", "11代", "长春", "男鞋高柜A（含岩板地台）", "米", 4550, "W460*H2350"], ["CB", "11代", "长春", "男鞋高柜A（含岩板地台）", "", 4250, "W460*H2350"], ["CB", "11代", "长春", "男鞋高柜B（含地柜）", "米", 5200, "L650*W460*H2350"], ["CB", "11代", "长春", "双面通透高柜（含地柜）", "米", 5400, "W910*H2350"], ["CB", "11代", "长春", "通透G高柜（不含岩板地台）", "米", 3400, "W400*H3500"], ["CB", "11代", "长春", "通透G高柜岩板地台", "件", 750, "L650*W250*H200"], ["CB", "11代", "长春", "长展台（不含岩板道具）", "米", 1350, "L2500*W900*H880"], ["CB", "11代", "长春", "长展台岩板道具", "件", 1200, "L460*W300*H1030"], ["CB", "11代", "长春", "中岛展台（含岩板）", "米", 1850, "L1300*W900*H880"], ["CB", "11代", "长春", "收银台（含岩板）", "米", 3780, "L1500*W800*H1100"], ["CB", "11代", "长春", "童鞋A柜", "米", 4200, "L650*W420*H1620"], ["CB", "11代", "长春", "童鞋B柜", "米", 4200, "L1020*W420*H1620"], ["CB", "11代", "长春", "童鞋柜上方灯箱框 (不含灯箱及灯箱画）", "米", 400, "W500*H630"], ["CB", "11代", "长春", "试鞋凳A/B（不含岩板道具）", "米", 1200, "L1810*W710*H450"], ["CB", "11代", "长春", "试鞋凳A岩板道具", "件", 1200, "L480*W500*H650"], ["CB", "11代", "长春", "试鞋凳C（不含岩板道具）", "米", 1200, "L2410*W610*H450"], ["CB", "11代", "长春", "试鞋凳C岩板道具", "件", 850, "L400*W600*H260"], ["CB", "11代", "长春", "收银台储藏柜", "米", 1850, "L1735*W530*H3000"], ["CB", "11代", "长春", "顶上田字形灯组 （收银台上方）", "平米", 400, ""], ["CB", "11代", "长春", "古铜色金属不发光LOGO （收银台后墙）", "套", 200, "H130"], ["CB", "11代", "长春", "软膜灯箱", "平米", 600, ""], ["CB", "11代", "长春", "软膜灯箱画面", "平米", 80, ""], ["CB", "11代", "长春", "普通收银台", "米", 1800, "L1500*W800*H1100"], ["CB", "11代", "长春", "通透矮柜", "米", 1900, "L1500*W800*H1100"], ["CB", "11代", "长春", "单面矮柜", "米", 2100, "L1500*W800*H1100"], ["CB", "11代", "长春", "半身镜", "", 750, ""], ["CB", "11代", "长春", "半身镜+灯箱", "", 1400, ""], ["CB", "11代", "长春", "高低展台高展台", "米", 1050, "L1500*W800*H1100"], ["CB", "11代", "长春", "高低展台低展台", "米", 1600, ""], ["CB", "11代", "长春", "小展台高站台", "米", 650, "L1600*W350*H700"], ["CB", "11代", "长春", "小展台低站台", "米", 700, "L1450*W550*H550"], ["CB", "11代", "长春", "吊楣", "米", 300, ""], ["CB", "11代", "长春", "柜体上框架", "米", 250, ""], ["CB", "11代", "长春", "柜体框架立柱", "米", 250, ""], ["CB", "11代", "长春", "柜体框架公用立柱", "米", 300, ""], ["CB", "11代", "长春", "柜间全身镜", "平米", 200, ""], ["CB", "11代", "长春", "可移动全身镜", "件", 1700, ""], ["CB", "11代", "长春", "柱面柜", "米", 2300, ""], ["CB", "11代", "长春", "柜体框架背板（地砖饰面）", "平米", 300, ""], ["CB", "11代", "长春", "柜体框架背板（乳胶漆饰面）", "平米", 180, ""], ["CB", "11代", "长春", "仓库门", "件", 1200, ""], ["CB", "11代", "长春", "柱面封板", "平米", 150, ""], ["CB", "11代", "长春", "柱面全身镜", "平米", 200, ""], ["CB", "11代", "长春", "层板高柜", "米", 2350, ""]], "audits": [["CB 11代 · 工程名称： · 鼎煌", 1798020942010], ["CB 11代 · 工程名称： · 鼎煌", 1798020833862], ["CB 11代 · 工程名称： · 鼎煌", 1798020494718], ["CB 11代 · 工程名称： · 鼎煌", 1798020488938], ["CB 11代 · 工程名称： · 鼎煌", 1798020292935], ["CB 11代 · 工程名称： · 鼎煌", 1798020293070], ["CB 11代 · 工程名称： · 鼎煌", 1797932270847], ["CB 11代 · 工程名称： · 鼎煌", 1797932256514], ["CB 11代 · 工程名称： · 鼎煌", 1797931797872], ["CB 11代 · 长春欧亚卖场千百度 · 长春", 1797922758859], ["CB 11代 · 长春欧亚卖场千百度 · 长春", 1797922702419], ["CB 11代 · 南阳万悦城千百度 · 福天", 1797921597636], ["CB 11代 · 南阳万悦城千百度 · 福天", 1797921534582], ["CB 11代 · CB-景德镇华达金鼎店 · 鼎煌", 1797920029910], ["CB 11代 · A-07广西玉林千百度 · 华蒙", 1797919508958], ["CB 11代 · A-07广西玉林千百度 · 华蒙", 1797919458228], ["CB 11代 · A-08深圳怀德万象汇千百度 · 华蒙", 1797918823956], ["CB 11代 · A-08深圳怀德万象汇千百度 · 华蒙", 1797918818514], ["柜台报价审核", 1797902327911]], "factories": [{"name": "长春", "tax": "1", "addr": "长春市二道区长青14队川隆管业", "geo": {"addr": "长春市二道区长青14队川隆管业", "lat": 43.862787, "lon": 125.3682092, "name": "二道区, 长春市, 吉林省, 130000, 中国", "prec": "区县级"}}, {"name": "鼎煌", "tax": "9", "addr": "海安和畅路", "geo": {"addr": "海安和畅路", "lat": 32.5348763, "lon": 120.4629239, "name": "海安市, 南通市, 江苏省, 226600, 中国", "prec": "城市级"}}, {"name": "福天", "tax": "9", "addr": "廊坊市香河县刘宋镇大田小学"}, {"name": "华蒙", "tax": "13", "addr": "广州市花都区花东镇北兴工业区北钟路80号"}, {"name": "欣捷", "tax": "1", "addr": "陕西省西安市临潼区栎阳街道秦元通用机械厂"}, {"name": "卓峰", "tax": "1", "addr": "成都市彭州市丽春镇保平村3组106号洁源家具厂"}], "brands": [{"name": "CB", "gens": [{"name": "11代"}, {"name": "10代"}]}, {"name": "NS", "gens": [{"name": "3代"}, {"name": "2+代"}, {"name": "2代"}]}, {"name": "MIO", "gens": [{"name": "5代"}, {"name": "4代"}]}, {"name": "EB", "gens": [{"name": "8代"}, {"name": "7代"}]}]};
 const $=id=>document.getElementById(id);
 const cnt={};DATA.rows.forEach(r=>cnt[r[2]]=(cnt[r[2]]||0)+1);
-$('counts').innerHTML=`<span class="pill">单价 ${DATA.rows.length}条</span>`+Object.entries(cnt).map(([k,v])=>`<span class="pill">${k} ${v}</span>`).join('')+`<span class="pill">历史 ${DATA.audits.length}</span><span class="pill">样子库 0</span><span class="pill">基装 0</span>`;
+$('counts').innerHTML=`<span class="pill">单价 ${DATA.rows.length}条</span>`+Object.entries(cnt).map(([k,v])=>`<span class="pill">${k} ${v}</span>`).join('')+`<span class="pill">审核 ${DATA.audits.length}</span><span class="pill">样子 0</span><span class="pill">基装 0</span>`;
 $('taxes').innerHTML=DATA.factories.map(f=>`<span class="pill">${f.name} 税${f.tax}%</span>`).join('');
-$('facs').innerHTML=DATA.factories.map(f=>`<div>${f.name} · 税${f.tax}% · ${f.addr||''}</div>`).join('');
+$('facs').innerHTML=DATA.factories.map(f=>`<div class="rowline">${f.name} · 税${f.tax}% · ${f.addr||''}</div>`).join('');
 $('brand').innerHTML=DATA.brands.map((b,i)=>`<option value="${i}">${b.name}</option>`).join('');
-function gens(){$('gen').innerHTML=DATA.brands[$('brand').value].gens.map(g=>`<option>${g.name}</option>`).join('')}
-$('brand').onchange=gens;gens();
+function title(){$('auditTitle').textContent=`① 上传报价审核 · ${DATA.brands[$('brand').value].name} ${$('gen').value} · ${$('fac').value}`;}
+function gens(){$('gen').innerHTML=DATA.brands[$('brand').value].gens.map(g=>`<option>${g.name}</option>`).join('');title();}
 $('fac').innerHTML=DATA.factories.map(f=>`<option>${f.name}</option>`).join('');
-$('hist').innerHTML=DATA.audits.map((a,i)=>`<div>${i+1}. ${a[0]} <span class="hint">${a[1]?new Date(a[1]).toLocaleDateString('zh-CN'):''}</span></div>`).join('');
+$('brand').onchange=gens;$('gen').onchange=title;$('fac').onchange=title;gens();
+$('hist').innerHTML=DATA.audits.map((a,i)=>`<div class="rowline">${i+1}. ${a[0]} <span class="tiny dim">${a[1]?new Date(a[1]).toLocaleDateString('zh-CN'):''}</span></div>`).join('');
 function renderPrices(){const q=$('q').value.trim();const rows=DATA.rows.filter(r=>!q||r.join(' ').includes(q)).slice(0,200);
  $('prices').innerHTML=rows.map(r=>`<tr><td>${r[0]} ${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('');
  $('pcount').textContent=`显示 ${rows.length} / 共 ${DATA.rows.length} 条`;}
 $('q').oninput=renderPrices;renderPrices();
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('sel'));a.classList.add('sel');
+ const t=document.querySelector(a.getAttribute('href'));if(t&&t.tagName==='DETAILS')t.open=true;});
 $('run').onclick=()=>{const fac=$('fac').value,tax=+DATA.factories.find(f=>f.name===fac).tax;
  const lines=$('quote').value.split(/\n/).filter(x=>x.trim());let sub=0,out=[];
  for(const line of lines){const p=line.split(/[,，\t]/).map(x=>x.trim());const name=p[0],qty=+p[2]||0,price=+p[3]||0;
   const std=DATA.rows.find(r=>r[2]===fac&&r[3]===name)||DATA.rows.find(r=>r[3]===name);
   const ok=std&&+std[5]===price;sub+=qty*price;
-  out.push(`<tr><td>${name}</td><td>${qty}</td><td>${price}</td><td>${std?std[5]:'未匹配·待确认'}</td><td class="${ok?'ok':'bad'}">${ok?'一致':'异常'}</td><td>${(qty*price).toFixed(2)}</td></tr>`);}
+  out.push({ok,html:`<tr><td>${name}</td><td>${qty}</td><td>${price}</td><td>${std?std[5]:'未匹配·待确认'}</td><td class="${ok?'ok':'bad'}">${ok?'一致':'异常'}</td><td>${(qty*price).toFixed(2)}</td></tr>`});}
+ out.sort((a,b)=>(a.ok?1:0)-(b.ok?1:0));
  const taxAmt=sub*tax/100;
- $('res').innerHTML=lines.length?`<div class="wrap"><table><tr><th>品名</th><th>数量</th><th>报价单价</th><th>标准单价</th><th>核对</th><th>小计</th></tr>${out.join('')}</table></div><p>小计 ${sub.toFixed(2)} · 税金(${fac} ${tax}%) ${taxAmt.toFixed(2)} · 总计 ${(sub+taxAmt).toFixed(2)}</p>`:'先粘贴报价行';
+ $('res').className='small';
+ $('res').innerHTML=lines.length?`<div class="wrap"><table><tr><th>品名</th><th>数量</th><th>报价单价</th><th>标准单价</th><th>核对</th><th>小计</th></tr>${out.map(x=>x.html).join('')}</table></div><p>小计 ${sub.toFixed(2)} · 税金(${fac} ${tax}%) ${taxAmt.toFixed(2)} · 总计 ${(sub+taxAmt).toFixed(2)}</p>`:'先粘贴报价行';
  document.getElementById('result').scrollIntoView({behavior:'smooth'});};
 </script></body></html>
