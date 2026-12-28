@@ -71,11 +71,11 @@ section{margin-top:32px}
 #mcpmPreview{max-width:100%;border-radius:10px;margin-top:8px;display:none}
 </style></head>
 <body><main>
-<p class="small" style="margin:0">商场品牌柜台 · 以定稿单价表为依据，六个厂家隔开 · 版本20261228v</p>
+<p class="small" style="margin:0">商场品牌柜台 · 以定稿单价表为依据，六个厂家隔开 · 版本20261228x</p>
 <h1>道具报价审核</h1>
 <p class="small">三项主要审核：工程项目名称对应定稿单价表名称 · 单价对应所选厂家单价 · 合计 = 数量 × 单价</p>
 <div class="card" style="border:2px solid #e85d04"><h2>数据对账</h2><p class="small">品牌 CB／NS／MIO／EB · 六厂家：长春 税1%·单价52条、鼎煌 税9%·52条、福天 税9%·53条、华蒙 税13%·51条、欣捷 税1%·51条、卓峰 税1%·51条</p><p class="small">确认单价合计 <b>310条</b> · 基装 0条 · 审核记录 <b>0条</b> · 样子库 <b id="shapeCountTop">未获取</b></p></div>
-<div class="card"><h2>内外对齐核对</h2><p class="small">确认单价 310/310 ✓ · 税率 长春1%/鼎煌9%/福天9%/华蒙13%/欣捷1%/卓峰1% ✓ · 审核记录 0（已清空） ✓ · 与内站同一版 20261228v（2026-12-28补齐MiniCPM识别+修导航横滑+学习进化单独接口）</p><p class="small"><a href="https://liuk.eu.cc/">去场景还原 →</a></p></div>
+<div class="card"><h2>内外对齐核对</h2><p class="small">确认单价 310/310 ✓ · 税率 长春1%/鼎煌9%/福天9%/华蒙13%/欣捷1%/卓峰1% ✓ · 审核记录 0（已清空） ✓ · 与内站同一版 20261228x（2026-12-28补齐MiniCPM识别+修导航横滑+学习进化单独接口）</p><p class="small"><a href="https://liuk.eu.cc/">去场景还原 →</a></p></div>
 <nav id="topNav"><button data-nav="secAudit" onclick="navGo('secAudit')">① 上传报价审核</button><button data-nav="secFeed" onclick="navGo('secFeed')">② 导入定稿单价表</button><button data-nav="secCompare" onclick="navGo('secCompare')">表格对比</button><button data-nav="secMiniCPM" onclick="navGo('secMiniCPM')">MiniCPM识别</button><button data-nav="result" onclick="navGo('result')">审核结果</button><button data-nav="historyWrap" onclick="navGo('historyWrap')">历史审核</button><button data-nav="secEvolve" onclick="navGo('secEvolve')">自我进化<span id="evolveNavCount"></span></button><button data-nav="secSettings" onclick="navGo('secSettings')">设置</button><button data-nav="toolsDetails" onclick="navGo('toolsDetails')">工具库</button></nav>
 <section id="secAudit">
 <h2 id="auditTitle"></h2>
@@ -261,7 +261,7 @@ window.fetch=function(url,opts){
  if(path.indexOf('/api/')!==0)return of(url,opts);
  var method=(opts&&opts.method)||'GET',body=null;
  try{body=opts&&opts.body?JSON.parse(opts.body):null}catch(e){}
- if(path==='/api/version')return resp({version:'20261228v'});
+ if(path==='/api/version')return resp({version:'20261228x'});
  if(path==='/api/me')return resp({ok:true,ai:false});
  if(path==='/api/state'&&method==='GET')return resp({state:load(SK,SEED.state)});
  if(path==='/api/state'){if(body&&body.state)save(SK,body.state);return resp({ok:true})}
@@ -277,7 +277,7 @@ window.fetch=function(url,opts){
  if(path==='/api/audits/delete'){save(AK,load(AK,[]).filter(function(a){return String(a.id)!==String(body&&body.id)}));return resp({ok:true})}
  if(path==='/api/sync-pack'){var st=load(SK,SEED.state),audits=load(AK,[]);
    function cnt(v){var n=0;(v||[]).forEach(function(b){(b||[]).forEach(function(g){if(g&&typeof g==='object')Object.values(g).forEach(function(a){if(Array.isArray(a))n+=a.length})})});return n}
-   return resp({kind:'daoju-sync-pack',version:'20261228v',exportedAt:Date.now(),source:'external',counts:{standards:cnt(st.genStandards),baseStandards:cnt(st.genBaseStandards),audits:audits.length},state:st,audits:audits})}
+   return resp({kind:'daoju-sync-pack',version:'20261228x',exportedAt:Date.now(),source:'external',counts:{standards:cnt(st.genStandards),baseStandards:cnt(st.genBaseStandards),audits:audits.length},state:st,audits:audits})}
  if(path==='/api/ai-match')return resp({pick:-1,confidence:0,error:'外站无AI裁决'});
  if(path==='/api/ocr-ai')return resp({text:'',error:'外站无AI OCR'});
  if(path==='/api/geo'||path==='/api/transport'||path==='/api/route'||path==='/api/aliases')return of('https://api.liuk8.eu.cc'+u.replace(/^https?:\/\/[^/]+/,''),opts);
